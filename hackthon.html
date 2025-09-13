@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Malla Reddy University – Smart Campus Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fafafa url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiVS8Hil1l9slj1Jq3a95orI5nC5ajCWVwTw&s") no-repeat center center fixed;
+      background-size: 250px;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: rgba(139, 0, 0, 0.95);
+      color: white;
+      text-align: center;
+      padding: 12px 20px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 4px solid #FFD700;
+    }
+    header img {
+      height: 50px;
+    }
+
+    /* Chat area with blurred watermark */
+      #chatbox {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  border-left: 2px solid #8B0000;
+  border-right: 2px solid #8B0000;
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+
+  /* Background logo */
+  background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiVS8Hil1l9slj1Jq3a95orI5nC5ajCWVwTw&s"),
+    linear-gradient(135deg, rgba(139, 0, 0, 0.2), rgba(255, 215, 0, 0.2));
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: 300px, cover;
+
+  /* Soft glow effect */
+  box-shadow: inset 0 0 120px rgba(139, 0, 0, 0.3),
+              inset 0 0 200px rgba(255, 215, 0, 0.3);
+}
+
+    
+
+    .message {
+      margin: 10px 0;
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 15px;
+      clear: both;
+    }
+    .user {
+      background: #007bff;
+      color: white;
+      float: right;
+      border-bottom-right-radius: 5px;
+    }
+    .bot {
+      background: #e9ecef;
+      float: left;
+      border-bottom-left-radius: 5px;
+    }
+
+    #input-area {
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      background: rgba(248,249,250,0.95);
+      border-top: 2px solid #8B0000;
+      position: relative;
+    }
+    #welcome-text {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+      display: none;
+    }
+    .typing {
+      border-right: 2px solid #333;
+      display: inline-block;
+      animation: blink 0.7s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { border-color: transparent; }
+    }
+
+    #input-row {
+      display: flex;
+    }
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      outline: none;
+    }
+    button {
+      margin-left: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      background: #8B0000;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #600000;
+    }
+  </style>
+</head>
+<body>
+    
+</div>
+  <header>
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiVS8Hil1l9slj1Jq3a95orI5nC5ajCWVwTw&s">
+    MALLA REDDY UNIVERSITY – [Smart Campus Assistant]
+  <button id="logout-btn" onclick="logoutStudent()" style="display:none;">Logout</button>
+
+  </header>
+  
+  <div id="chatbox"></div>
+
+  <div id="input-area">
+    <div id="welcome-text"><span id="typing-text"></span></div>
+    <div id="input-row">
+      <input type="text" id="user-input" placeholder="Ask me about campus..." onclick="showWelcome()" />
+      <button onclick="sendMessage()">Send</button>
+          <div id="login-section">
+  <h3 style="padding: 0%;;">Student Login</h3>
+  <input type="text" id="roll-input" placeholder="Enter Roll Number">
+  <button onclick="loginStudent()">Login</button>
+  <p id="login-msg"></p>
+  
+    </div>
+  </div>
+
+  <script>
+    const faq = {
+      "library timings": "The MRU central library is open from 8:30 AM to 7:00 PM on weekdays, and 9 AM to 2 PM on Saturdays.",
+      "hostel": "MRU provides well-furnished hostels for both boys and girls with 24/7 security, Wi-Fi, and medical support.",
+      "placements": "The MRU placement cell has tie-ups with 200+ companies including TCS, Infosys, Accenture, Cognizant, and Capgemini.",
+      "sports": "MRU has world-class sports facilities including basketball, cricket, football, tennis, and an annual sports fest called 'Spardha'.",
+      "transport": "MRU runs a fleet of buses covering major areas of Hyderabad for students and staff.",
+      "canteen": "MRU canteen offers hygienic vegetarian and non-vegetarian food at affordable prices.",
+      "admissions": "Admissions for 2025 are open. Visit the official MRU website or contact the Admissions Cell at +91-XXXXXXXXXX.",
+      "events": "MRU organizes fests like 'Technozion' (tech fest), 'Cultural Fest', and annual convocation programs.",
+      "courses": "MRU offers programs in B.Tech, M.Tech, MBA, BBA, Pharmacy, Agriculture, and Allied Health Sciences."
+    };
+// Dummy student records
+const students = {
+  "21CSE001": { name: "Rahul Reddy", attendance: "98%", dept: "CSM" },
+  "21CSE045": { name: "Priya Sharma", attendance: "92%", dept: "CSE" },
+  "21ECE010": { name: "Amit Kumar", attendance: "75%", dept: "ECE" }
+};
+
+let currentStudent = null;
+
+// Login function
+function loginStudent() {
+  const roll = document.getElementById("roll-input").value.trim().toUpperCase();
+  if (students[roll]) {
+    currentStudent = students[roll];
+    localStorage.setItem("student", JSON.stringify(currentStudent));
+    document.getElementById("login-msg").innerText = `Welcome ${currentStudent.name} 🎓`;
+    document.getElementById("login-section").style.display = "none";
+    document.getElementById("chatbox").innerHTML = "<div class='bot message'>Hi " + currentStudent.name + ", how can I help you today?</div>";
+    document.getElementById("logout-btn").style.display = "inline-block";
+  } else {
+    document.getElementById("login-msg").innerText = "❌ Invalid roll number. Try again.";
+  }
+  function logoutStudent() {
+  localStorage.removeItem("student");
+  currentStudent = null;
+  document.getElementById("logout-btn").style.display = "none";
+  document.getElementById("login-section").style.display = "block";
+  document.getElementById("chatbox").innerHTML = "<div class='bot message'>You have been logged out. Please login again.</div>";
+}
+
+}
+
+// Load session if exists
+window.onload = () => {
+  const saved = localStorage.getItem("student");
+  if (saved) {
+    currentStudent = JSON.parse(saved);
+    document.getElementById("login-section").style.display = "none";
+    document.getElementById("chatbox").innerHTML = "<div class='bot message'>Welcome back " + currentStudent.name + " 🎓</div>";
+    document.getElementById("logout-btn").style.display = "inline-block";
+
+  }
+};
+
+// Update sendMessage to handle student queries
+function sendMessage() {
+  const input = document.getElementById("user-input");
+  const query = input.value.trim().toLowerCase();
+  if (!query) return;
+
+  addMessage(query, "user");
+  input.value = "";
+
+  setTimeout(() => {
+    let reply = "Sorry, I don't have information about that. Please contact the admin office.";
+
+    if (currentStudent) {
+      if (query.includes("attendance")) {
+        reply = `📊 Your current attendance is ${currentStudent.attendance}.`;
+      } else if (query.includes("department")) {
+        reply = `🏫 You are in the ${currentStudent.dept} department.`;
+      } else if (query.includes("name")) {
+        reply = `👤 Your name is ${currentStudent.name}.`;
+      }
+    }
+
+    if (reply === "Sorry, I don't have information about that. Please contact the admin office.") {
+      for (let key in faq) {
+        if (query.includes(key)) {
+          reply = faq[key];
+          break;
+        }
+      }
+    }
+
+    addMessage(reply, "bot");
+  }, 600);
+}
+
+    let typed = false;
+
+    function showWelcome() {
+      if (typed) return;
+      typed = true;
+
+      const text = "👋 Hello! I'm Lexa. Ask me anything about our campus.";
+      let i = 0;
+      document.getElementById("welcome-text").style.display = "block";
+      function typeWriter() {
+        if (i < text.length) {
+          document.getElementById("typing-text").innerHTML = text.substring(0, i+1) + '<span class="typing"></span>';
+          i++;
+          setTimeout(typeWriter, 50);
+        }
+      }
+      typeWriter();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("user-input");
+      const query = input.value.trim().toLowerCase();
+      if (!query) return;
+
+      addMessage(query, "user");
+      input.value = "";
+
+      setTimeout(() => {
+        let reply = "Sorry, I don't have information about that. Please contact the admin office.";
+        for (let key in faq) {
+          if (query.includes(key)) {
+            reply = faq[key];
+            break;
+          }
+        }
+        addMessage(reply, "bot");
+      }, 600);
+    }
+
+    function addMessage(text, sender) {
+      const chatbox = document.getElementById("chatbox");
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.textContent = text;
+      chatbox.appendChild(msg);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+  </script>
+</body>
+</html>
